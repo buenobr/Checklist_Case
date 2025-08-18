@@ -1,3 +1,4 @@
+import 'package:checklist/screens/home_screen.dart';
 import 'package:checklist/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
@@ -23,16 +24,30 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
 
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!mounted) return;
     setState(() => _isLoading = true);
 
-    await _authService.finishUserProfile(
-      displayName: _nameController.text.trim(),
-    );
+    try {
+      await _authService.finishUserProfile(
+        displayName: _nameController.text.trim(),
+      );
 
-    // Como o AuthWrapper está a "ouvir" as alterações,
-    // não precisamos de navegar manualmente. Mas para garantir uma transição suave,
-    // podemos forçar uma verificação. A forma mais simples é deixar o AuthWrapper fazer o seu trabalho.
-    // O estado vai mudar e o AuthWrapper vai redirecionar.
+      // A navegação direta resolve o problema de ficar preso na tela.
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      // Caso ocorra algum erro, paramos o loading e mostramos uma mensagem.
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Ocorreu um erro ao salvar o perfil: $e')),
+        );
+      }
+    }
   }
 
   @override
