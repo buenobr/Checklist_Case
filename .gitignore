@@ -1,0 +1,65 @@
+# Arquivos e pastas do Dart
+.dart_tool/
+.packages
+build/
+
+# Arquivos gerados pelo Flutter
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Logs e arquivos temporários
+*.log
+*.DS_Store
+
+# Configurações de IDEs
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+nbproject/
+
+# Arquivos específicos do Android
+/android/local.properties
+/android/app/src/main/assets/flutter_assets/
+/android/.gradle/
+/android/build/
+/android/app/build/
+
+# Arquivos específicos do iOS
+/ios/Pods/
+/ios/Flutter/App.framework
+/ios/Flutter/pod_install.log
+/ios/build/
+/ios/.symlinks/
+/ios/Runner.xcworkspace/
+/ios/Runner.xcodeproj/project.xcworkspace/
+/ios/Runner.xcodeproj/xcuserdata/
+/ios/Flutter/flutter_assets/
+
+# Arquivos específicos do macOS
+/macos/build/
+/macos/Flutter/ephemeral/
+/macos/.symlinks/
+
+# Arquivos específicos do Windows
+/windows/build/
+/windows/flutter/ephemeral/
+/windows/.generated_plugins/
+
+# Arquivos específicos do Linux
+/linux/build/
+/linux/flutter/ephemeral/
+
+# Arquivos de configuração sensíveis (IMPORTANTE!)
+# O arquivo gerado pelo FlutterFire contém chaves da sua API.
+# É uma boa prática não versioná-lo, especialmente em repositórios públicos.
+# Em vez disso, cada desenvolvedor deve gerar o seu.
+# Se todos no time precisam do mesmo, considere usar secrets do GitHub/GitLab.
+# firebase_options.dart 
+firebase_options.dart 
+google-services.json
+
+# Se você usar keystores para assinar o app, NUNCA os envie para o Git!
+*.jks
+*.keystore
