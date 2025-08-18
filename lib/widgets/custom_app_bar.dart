@@ -1,21 +1,23 @@
+import 'package:checklist/screens/auth_wrapper.dart';
 import 'package:checklist/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:checklist/screens/history_screen.dart'; // NOVO IMPORT
+import 'package:checklist/screens/history_screen.dart';
+import 'package:provider/provider.dart'; // LINHA ADICIONADA AQUI
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final PreferredSizeWidget? bottom;
 
   const CustomAppBar({
-    super.key, 
+    super.key,
     required this.title,
     this.bottom,
   });
 
   @override
   Widget build(BuildContext context) {
-    final AuthService authService = AuthService();
+    final AuthService authService = Provider.of<AuthService>(context, listen: false);
     final User? currentUser = FirebaseAuth.instance.currentUser;
 
     return AppBar(
@@ -29,8 +31,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               onSelected: (value) {
                 if (value == 'logout') {
                   authService.signOut();
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (context) => const AuthWrapper()),
+                    (route) => false,
+                  );
                 }
-                // **LÓGICA DE NAVEGAÇÃO ADICIONADA AQUI**
                 if (value == 'history') {
                   Navigator.push(
                     context,
@@ -38,7 +43,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   );
                 }
                 if (value == 'home') {
-                  // Volta para o ecrã inicial (AuthWrapper)
                   Navigator.of(context).popUntil((route) => route.isFirst);
                 }
               },

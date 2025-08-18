@@ -1,4 +1,4 @@
-import 'package:checklist/screens/phone_auth_screen.dart';
+import 'package:checklist/screens/email_password_screen.dart';
 import 'package:checklist/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
@@ -64,10 +64,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // **BOTÃO DO GOOGLE COM O LOGO CORRIGIDO**
                     ElevatedButton.icon(
                       icon: Image.asset(
-                        'assets/google_logo.png', // Caminho para o teu logo
+                        'assets/google_logo.png',
                         height: 24.0,
                       ),
                       label: const Text('Entrar com Google'),
@@ -79,13 +78,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
-                      icon: const Icon(Icons.phone),
-                      label: const Text('Entrar com Telefone'),
+                      icon: const Icon(Icons.email),
+                      label: const Text('Entrar com E-mail e Senha'),
                       onPressed: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => const PhoneAuthScreen()),
+                              builder: (context) => const EmailPasswordScreen()),
                         );
                       },
                     ),

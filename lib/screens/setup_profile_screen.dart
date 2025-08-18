@@ -32,7 +32,6 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
         displayName: _nameController.text.trim(),
       );
 
-      // A navegação direta resolve o problema de ficar preso na tela.
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => const HomeScreen()),
@@ -40,7 +39,6 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
         );
       }
     } catch (e) {
-      // Caso ocorra algum erro, paramos o loading e mostramos uma mensagem.
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -82,6 +80,9 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
                     labelText: 'Apelido',
                     border: OutlineInputBorder(),
                   ),
+                  // --- MUDANÇAS AQUI ---
+                  textInputAction: TextInputAction.done, // 1. Muda o botão do teclado para "concluído"
+                  onFieldSubmitted: (_) => _saveProfile(), // 2. Ao submeter, chama a função para salvar
                   validator: (value) =>
                       value!.isEmpty ? 'Por favor, insere um apelido' : null,
                 ),
