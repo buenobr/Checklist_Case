@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -9,10 +12,7 @@ plugins {
 }
 
 android {
-    // CORREÇÃO DO PACOTE AQUI
     namespace = "com.fagcomunicacaovisual.checklist"
-
-    // Atualizado para 35 ou superior para suportar o lStar
     compileSdk = 35 
     ndkVersion = "27.0.12077973"
 
@@ -25,12 +25,29 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
-    defaultConfig {
-        // CORREÇÃO DO PACOTE AQUI TAMBÉM
-        applicationId = "com.fagcomunicacaovisual.checklist"
+    // --- LÓGICA DE ASSINATURA DO SEU OUTRO PROJETO ---
+    // (Adaptada para encontrar o key.properties na pasta 'app')
+    val keystoreProperties = Properties()
+    val keystorePropertiesFile = file("key.properties") // Procura na pasta atual ('app')
+    if (keystorePropertiesFile.exists()) {
+        FileInputStream(keystorePropertiesFile).use {
+            keystoreProperties.load(it)
+        }
+    }
 
+    signingConfigs {
+        create("release") {
+            storeFile = if (keystoreProperties.getProperty("storeFile") != null) file(keystoreProperties.getProperty("storeFile")) else null
+            storePassword = keystoreProperties.getProperty("storePassword")
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+        }
+    }
+    // --------------------------------------------------
+
+    defaultConfig {
+        applicationId = "com.fagcomunicacaovisual.checklist"
         minSdk = 23
-        // Atualizado para 35 ou superior para suportar o lStar
         targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -38,7 +55,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
