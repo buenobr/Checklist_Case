@@ -1,6 +1,6 @@
 import 'package:checklist/models/vehicle_model.dart';
 import 'package:checklist/screens/checklist_screen.dart';
-import 'package:checklist/widgets/custom_app_bar.dart'; // IMPORT ALTERADO
+import 'package:checklist/widgets/custom_app_bar.dart';
 import 'package:checklist/widgets/dashboard_card.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +11,6 @@ class VehicleSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // USO DO NOVO WIDGET AQUI
       appBar: const CustomAppBar(title: 'Escolha um Veículo'),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
@@ -32,12 +31,15 @@ class VehicleSelectionScreen extends StatelessWidget {
               .map((doc) => Vehicle.fromFirestore(doc))
               .toList();
 
+          // --- MUDANÇA PRINCIPAL AQUI ---
           return GridView.builder(
-            padding: const EdgeInsets.all(16.0),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
+            padding: const EdgeInsets.all(20.0),
+            // Usando a mesma técnica para deixar a grade responsiva
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 350, // Cada item terá no MÁXIMO 350 pixels de largura
+              mainAxisSpacing: 20,
+              crossAxisSpacing: 20,
+              childAspectRatio: 1.2,
             ),
             itemCount: vehicles.length,
             itemBuilder: (context, index) {
