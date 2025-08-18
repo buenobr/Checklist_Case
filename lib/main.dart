@@ -1,11 +1,11 @@
+import 'package:checklist/core/app_theme.dart';
+import 'package:checklist/screens/auth_wrapper.dart';
+import 'package:checklist/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:checklist/core/app_theme.dart';
-import 'package:checklist/screens/auth_wrapper.dart';
-import 'package:checklist/services/auth_service.dart';
-import 'firebase_options.dart'; // Gerado pelo FlutterFire CLI
+import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,9 +20,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamProvider<User?>.value(
-      value: AuthService().authStateChanges,
-      initialData: null,
+    return MultiProvider(
+      providers: [
+        Provider<AuthService>(
+          create: (_) => AuthService(),
+        ),
+        StreamProvider<User?>(
+          create: (context) => context.read<AuthService>().authStateChanges,
+          initialData: null,
+        ),
+      ],
       child: MaterialApp(
         title: 'Checklist de Veículos',
         theme: AppTheme.theme,
