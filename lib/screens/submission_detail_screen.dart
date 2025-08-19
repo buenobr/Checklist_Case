@@ -4,8 +4,32 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SubmissionDetailScreen extends StatelessWidget {
   final Map<String, dynamic> submissionData;
+  final String? submissionId;
 
-  const SubmissionDetailScreen({super.key, required this.submissionData});
+  const SubmissionDetailScreen({
+    super.key,
+    required this.submissionData,
+    this.submissionId,
+  });
+
+  Future<void> _markAsResolved(BuildContext context) async {
+    if (submissionId == null) return;
+
+    await FirebaseFirestore.instance
+        .collection('checklistSubmissions')
+        .doc(submissionId)
+        .update({'isReviewed': true});
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Problema marcado como resolvido!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,14 +37,17 @@ class SubmissionDetailScreen extends StatelessWidget {
     final formatter = DateFormat('dd/MM/yyyy \'às\' HH:mm');
     final items = (submissionData['items'] as Map<String, dynamic>).entries.toList();
 
+    final bool hasUnresolvedProblems = submissionId != null &&
+        (submissionData['hasProblems'] ?? false) &&
+        !(submissionData['isReviewed'] ?? true);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Detalhes do Checklist'),
+        title: const Text('Detalhes do Checklist'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          // Informações gerais
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
@@ -32,13 +59,14 @@ class SubmissionDetailScreen extends StatelessWidget {
                   Text('Matrícula: ${submissionData['vehicleLicensePlate'] ?? 'N/A'}', style: const TextStyle(fontSize: 16)),
                   const SizedBox(height: 8),
                   Text('Data: ${formatter.format(submissionDate)}', style: const TextStyle(fontSize: 16)),
+                  const SizedBox(height: 8),
+                  // --- LINHA ADICIONADA AQUI ---
+                  Text('Realizado por: ${submissionData['userDisplayName'] ?? 'Desconhecido'}', style: const TextStyle(fontSize: 16)),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
-
-          // Itens
           const Text('Itens Verificados', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const Divider(),
           ...items.map((item) {
@@ -68,7 +96,6 @@ class SubmissionDetailScreen extends StatelessWidget {
                 statusText = 'Info';
             }
 
-            // Não mostrar as "Observações Finais" como um item normal
             if (itemName == 'Observações Finais') return const SizedBox.shrink();
 
             return ListTile(
@@ -79,7 +106,6 @@ class SubmissionDetailScreen extends StatelessWidget {
             );
           }).toList(),
           
-          // Observações Finais
           if (submissionData['items'].containsKey('Observações Finais')) ...[
             const SizedBox(height: 24),
             const Text('Observações Finais', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
@@ -94,6 +120,14 @@ class SubmissionDetailScreen extends StatelessWidget {
           ]
         ],
       ),
+      floatingActionButton: hasUnresolvedProblems
+          ? FloatingActionButton.extended(
+              onPressed: () => _markAsResolved(context),
+              label: const Text('Marcar como Resolvido'),
+              icon: const Icon(Icons.check),
+              backgroundColor: Colors.green,
+            )
+          : null,
     );
   }
 }

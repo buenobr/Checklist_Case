@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:checklist/models/user_model.dart';
 import 'package:checklist/models/vehicle_model.dart';
 import 'package:checklist/services/pdf_export_service.dart';
+import 'package:checklist/widgets/problem_preview_dialog.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -9,7 +10,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
-// Modelo para representar os dados de um checklist submetido
 class Submission {
   final String id;
   final DateTime submissionDate;
@@ -18,7 +18,8 @@ class Submission {
   final String vehicleName;
   final String vehicleLicensePlate;
   final Map<String, dynamic> items;
-  final String userRole; // Para saber se o utilizador é admin
+  final String userRole;
+  final bool hasProblems;
 
   Submission({
     required this.id,
@@ -29,9 +30,9 @@ class Submission {
     required this.vehicleLicensePlate,
     required this.items,
     required this.userRole,
+    required this.hasProblems,
   });
 }
-
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -50,6 +51,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
   List<Vehicle> _vehicles = [];
   List<UserModel> _users = [];
   List<Submission> _submissions = [];
+  // --- MUDANÇA AQUI: Guardamos os documentos originais ---
+  List<QueryDocumentSnapshot> _rawDocs = [];
   bool _isLoading = true;
   bool _isSearching = false;
 
@@ -94,9 +97,12 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     }
 
     final submissionsSnapshot = await query.get();
+    
+    // --- MUDANÇA AQUI: Populamos a lista de documentos originais ---
+    final rawDocs = submissionsSnapshot.docs;
 
     final results = <Submission>[];
-    for (var doc in submissionsSnapshot.docs) {
+    for (var doc in rawDocs) {
       final data = doc.data() as Map<String, dynamic>;
       final userId = data['userId'];
       String userRole = 'user';
@@ -116,6 +122,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
           vehicleLicensePlate: data['vehicleLicensePlate'] ?? 'N/A',
           items: data['items'] ?? {},
           userRole: userRole,
+          hasProblems: data['hasProblems'] ?? false,
         )
       );
     }
@@ -123,6 +130,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     if (mounted) {
       setState(() {
         _submissions = results;
+        _rawDocs = rawDocs; // Guardamos os documentos
         _isSearching = false;
       });
     }
@@ -135,9 +143,11 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       _selectedVehicle = null;
       _selectedUser = null;
       _submissions = [];
+      _rawDocs = []; // Limpamos a lista de documentos também
     });
   }
 
+  // ... (O resto das funções como _selectDateRange e _showExportOptions continuam iguais)
   Future<void> _selectDateRange(BuildContext context) async {
     final picked = await showDateRangePicker(
       context: context,
@@ -165,13 +175,13 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
 
     showModalBottomSheet(
       context: context,
-      builder: (bottomSheetContext) => Wrap( // Usamos o contexto da bottom sheet
+      builder: (bottomSheetContext) => Wrap(
         children: <Widget>[
           ListTile(
             leading: const Icon(Icons.visibility),
             title: const Text('Visualizar PDF'),
             onTap: () async {
-              Navigator.pop(bottomSheetContext); // Fecha a bottom sheet
+              Navigator.pop(bottomSheetContext);
               final pdfBytes = await _pdfExportService.createPdf(_submissions);
               await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
             },
@@ -195,8 +205,6 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
             title: const Text('Salvar PDF'),
             onTap: () async {
               Navigator.pop(bottomSheetContext);
-              // **CORREÇÃO AQUI**
-              // Guarda o ScaffoldMessenger antes do 'await' para evitar o erro.
               final messenger = ScaffoldMessenger.of(context);
               try {
                 final pdfBytes = await _pdfExportService.createPdf(_submissions);
@@ -317,15 +325,27 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                         itemCount: _submissions.length,
                         itemBuilder: (context, index) {
                           final submission = _submissions[index];
+                          final rawDocData = _rawDocs[index].data() as Map<String, dynamic>; // Pegamos os dados originais
                           final bool isAdminSubmission = submission.userRole == 'admin';
+
+                          final IconData leadingIcon;
+                          final Color leadingColor;
+
+                          if (submission.hasProblems) {
+                            leadingIcon = Icons.warning_amber_rounded;
+                            leadingColor = Colors.amber.shade700;
+                          } else {
+                            leadingIcon = Icons.fact_check;
+                            leadingColor = isAdminSubmission ? Colors.deepPurple : Theme.of(context).primaryColor;
+                          }
 
                           return Card(
                             color: isAdminSubmission ? Colors.deepPurple.shade50 : null,
                             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             child: ListTile(
                               leading: Icon(
-                                Icons.fact_check,
-                                color: isAdminSubmission ? Colors.deepPurple : Theme.of(context).primaryColor,
+                                leadingIcon,
+                                color: leadingColor,
                               ),
                               title: Text(
                                 '${submission.vehicleName} (${submission.vehicleLicensePlate})',
@@ -336,7 +356,16 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                               ),
                               isThreeLine: true,
                               onTap: () {
-                                // TODO: Abrir ecrã de detalhes do relatório
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return ProblemPreviewDialog(
+                                      // --- MUDANÇA AQUI: Passamos os dados completos ---
+                                      submissionData: rawDocData,
+                                      submissionId: submission.id,
+                                    );
+                                  },
+                                );
                               },
                             ),
                           );

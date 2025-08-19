@@ -127,7 +127,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     );
   }
 
-  // **MÉTODO _submitChecklist ATUALIZADO**
+  // --- FUNÇÃO CORRIGIDA AQUI ---
   Future<void> _submitChecklist() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -135,13 +135,11 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // **LÓGICA ADICIONADA AQUI: Buscar o apelido no Firestore**
       String userDisplayName = user.displayName ?? user.phoneNumber ?? user.email ?? 'Desconhecido';
       final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
       if (userDoc.exists) {
         userDisplayName = (userDoc.data() as Map<String, dynamic>)['displayName'] ?? userDisplayName;
       }
-      // **FIM DA LÓGICA ADICIONADA**
 
       if (_notesController.text.trim().isNotEmpty) {
          _responses['Observações Finais'] = {
@@ -150,15 +148,26 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
          };
       }
 
-      await FirebaseFirestore.instance.collection('checklistSubmissions').add({
+      bool hasProblems = _responses.values.any((response) => response['status'] == 'problema');
+
+      // Prepara os dados para o Firestore de forma organizada
+      final Map<String, dynamic> submissionData = {
         'submissionDate': FieldValue.serverTimestamp(),
         'userId': user.uid,
-        'userDisplayName': userDisplayName, // <-- USA A VARIÁVEL CORRETA
+        'userDisplayName': userDisplayName,
         'vehicleId': widget.vehicle.id,
         'vehicleName': widget.vehicle.name,
         'vehicleLicensePlate': widget.vehicle.licensePlate,
         'items': _responses,
-      });
+        'hasProblems': hasProblems,
+      };
+
+      // Adiciona o campo 'isReviewed' apenas se houver problemas
+      if (hasProblems) {
+        submissionData['isReviewed'] = false;
+      }
+
+      await FirebaseFirestore.instance.collection('checklistSubmissions').add(submissionData);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

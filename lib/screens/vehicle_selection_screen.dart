@@ -3,6 +3,7 @@ import 'package:checklist/screens/checklist_screen.dart';
 import 'package:checklist/widgets/custom_app_bar.dart';
 import 'package:checklist/widgets/dashboard_card.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart'; // IMPORT NECESSÁRIO PARA VERIFICAR A PLATAFORMA (kIsWeb)
 import 'package:flutter/material.dart';
 
 class VehicleSelectionScreen extends StatelessWidget {
@@ -30,17 +31,24 @@ class VehicleSelectionScreen extends StatelessWidget {
           final vehicles = snapshot.data!.docs
               .map((doc) => Vehicle.fromFirestore(doc))
               .toList();
+          
+          // --- LÓGICA DE LAYOUT RESPONSIVO AQUI ---
+          final SliverGridDelegate gridDelegate = kIsWeb
+              ? const SliverGridDelegateWithMaxCrossAxisExtent( // Layout para WEB
+                  maxCrossAxisExtent: 350,
+                  mainAxisSpacing: 20,
+                  crossAxisSpacing: 20,
+                  childAspectRatio: 1.2,
+                )
+              : const SliverGridDelegateWithFixedCrossAxisCount( // Layout para MOBILE
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                );
 
-          // --- MUDANÇA PRINCIPAL AQUI ---
           return GridView.builder(
-            padding: const EdgeInsets.all(20.0),
-            // Usando a mesma técnica para deixar a grade responsiva
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 350, // Cada item terá no MÁXIMO 350 pixels de largura
-              mainAxisSpacing: 20,
-              crossAxisSpacing: 20,
-              childAspectRatio: 1.2,
-            ),
+            padding: const EdgeInsets.all(16.0),
+            gridDelegate: gridDelegate, // Usa a grade definida acima
             itemCount: vehicles.length,
             itemBuilder: (context, index) {
               final vehicle = vehicles[index];

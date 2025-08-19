@@ -4,6 +4,7 @@ import 'package:checklist/screens/admin_user_management_screen.dart';
 import 'package:checklist/screens/vehicle_selection_screen.dart';
 import 'package:checklist/widgets/custom_app_bar.dart';
 import 'package:checklist/widgets/dashboard_card.dart';
+import 'package:flutter/foundation.dart'; // Garanta que este import está aqui
 import 'package:flutter/material.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
@@ -11,7 +12,6 @@ class AdminDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Para facilitar a construção do grid, criamos uma lista com os dados dos cards
     final List<Map<String, dynamic>> dashboardItems = [
       {
         'icon': Icons.checklist,
@@ -39,18 +39,26 @@ class AdminDashboardScreen extends StatelessWidget {
       },
     ];
 
+    final SliverGridDelegate gridDelegate = kIsWeb
+        ? const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 350,
+            mainAxisSpacing: 20,
+            crossAxisSpacing: 20,
+            childAspectRatio: 1.2,
+          )
+        : const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+          );
+
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Painel do Administrador'),
-      // --- MUDANÇA PRINCIPAL AQUI ---
+      // --- CORREÇÃO PRINCIPAL AQUI ---
+      // Adicionamos o isAdmin: true para ativar o sino de notificação
+      appBar: const CustomAppBar(title: 'Painel do Administrador', isAdmin: true),
       body: GridView.builder(
-        padding: const EdgeInsets.all(20.0), // Aumentei um pouco o padding geral
-        // Este é o segredo da responsividade:
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 350, // Cada item terá no MÁXIMO 350 pixels de largura
-          mainAxisSpacing: 20,      // Espaçamento vertical
-          crossAxisSpacing: 20,     // Espaçamento horizontal
-          childAspectRatio: 1.2,    // Proporção (largura / altura) do card
-        ),
+        padding: const EdgeInsets.all(16.0),
+        gridDelegate: gridDelegate,
         itemCount: dashboardItems.length,
         itemBuilder: (context, index) {
           final item = dashboardItems[index];

@@ -1,18 +1,22 @@
+import 'package:checklist/screens/admin_notifications_screen.dart'; // NOVO IMPORT
 import 'package:checklist/screens/auth_wrapper.dart';
 import 'package:checklist/services/auth_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart'; // NOVO IMPORT
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:checklist/screens/history_screen.dart';
-import 'package:provider/provider.dart'; // LINHA ADICIONADA AQUI
+import 'package:provider/provider.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final PreferredSizeWidget? bottom;
+  final bool isAdmin; // NOVO CAMPO: para saber se o usuário é admin
 
   const CustomAppBar({
     super.key,
     required this.title,
     this.bottom,
+    this.isAdmin = false, // Valor padrão é falso
   });
 
   @override
@@ -24,6 +28,51 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Text(title),
       bottom: bottom,
       actions: [
+        // --- LÓGICA DO ÍCONE DE SINO AQUI ---
+        if (isAdmin)
+          StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('checklistSubmissions')
+                .where('hasProblems', isEqualTo: true)
+                .where('isReviewed', isEqualTo: false)
+                .snapshots(),
+            builder: (context, snapshot) {
+              final newNotificationsCount = snapshot.data?.docs.length ?? 0;
+
+              return Stack(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.notifications),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const AdminNotificationsScreen()),
+                      );
+                    },
+                    tooltip: 'Notificações',
+                  ),
+                  if (newNotificationsCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                        child: Text(
+                          '$newNotificationsCount',
+                          style: const TextStyle(color: Colors.white, fontSize: 10),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         if (currentUser != null)
           Padding(
             padding: const EdgeInsets.only(right: 8.0),
@@ -70,10 +119,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
               ],
-              child: const Icon(
-                Icons.more_vert,
-                color: Colors.white,
-              ),
             ),
           ),
       ],
