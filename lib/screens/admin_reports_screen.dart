@@ -1,6 +1,6 @@
 // lib/screens/admin_reports_screen.dart
 
-import 'dart:io';
+import 'dart:io'; // IMPORT CORRIGIDO
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:universal_html/html.dart' as html;
 
@@ -224,18 +224,17 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     ..click();
                   html.Url.revokeObjectUrl(url);
                 } else {
-                  final directory = await getDownloadsDirectory();
-                  if (directory != null) {
-                    final file = File('${directory.path}/RelatorioChecklist_${DateTime.now().millisecondsSinceEpoch}.pdf');
-                    await file.writeAsBytes(pdfBytes);
-                    messenger.showSnackBar(
-                      SnackBar(content: Text('PDF salvo em: ${file.path}')),
-                    );
-                  } else {
-                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Não foi possível encontrar o diretório para salvar.')),
-                    );
-                  }
+                  // --- ALTERAÇÃO FINAL E CORRETA PARA ANDROID ---
+                  final tempDir = await getTemporaryDirectory();
+                  final file = await File('${tempDir.path}/RelatorioChecklist.pdf').create();
+                  await file.writeAsBytes(pdfBytes);
+                  
+                  // Usar o Share para dar a opção de salvar em Downloads
+                  await Share.shareXFiles(
+                    [XFile(file.path, mimeType: 'application/pdf')],
+                    // O texto aqui não é tão importante, mas ajuda o sistema a entender a intenção
+                    text: 'Salvar Relatório em PDF' 
+                  );
                 }
               } catch (e) {
                  messenger.showSnackBar(
