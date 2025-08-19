@@ -1,3 +1,5 @@
+// lib/main.dart
+
 import 'package:checklist/core/app_theme.dart';
 import 'package:checklist/screens/auth_wrapper.dart';
 import 'package:checklist/services/auth_service.dart';
@@ -34,7 +36,32 @@ class MyApp extends StatelessWidget {
         title: 'Checklist de Veículos',
         theme: AppTheme.theme,
         debugShowCheckedModeBanner: false,
-        home: const AuthWrapper(),
+        // A mágica acontece aqui!
+        home: LayoutBuilder(
+          builder: (context, constraints) {
+            // Define a largura máxima para a visualização "mobile"
+            const mobileWidth = 450.0;
+
+            // Se a tela for maior que a largura definida...
+            if (constraints.maxWidth > mobileWidth) {
+              // ...centraliza o conteúdo em um container com a largura máxima
+              return Scaffold(
+                backgroundColor: Colors.grey[200], // Um fundo para a "área de trabalho"
+                body: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: mobileWidth,
+                    ),
+                    child: const AuthWrapper(),
+                  ),
+                ),
+              );
+            }
+
+            // Se for uma tela de celular, exibe o app normalmente
+            return const AuthWrapper();
+          },
+        ),
       ),
     );
   }
