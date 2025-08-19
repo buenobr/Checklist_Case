@@ -1,3 +1,5 @@
+// lib/screens/auth_wrapper.dart
+
 import 'package:checklist/screens/home_screen.dart';
 import 'package:checklist/screens/login_screen.dart';
 import 'package:checklist/screens/setup_profile_screen.dart';
@@ -14,8 +16,8 @@ class AuthWrapper extends StatelessWidget {
     final firebaseUser = Provider.of<User?>(context);
     final authService = Provider.of<AuthService>(context, listen: false);
 
+    // Se o usuário está logado...
     if (firebaseUser != null) {
-      // Utilizador está logado, agora verifica se o perfil no Firestore existe.
       return FutureBuilder<bool>(
         future: authService.doesUserExistInFirestore(),
         builder: (context, snapshot) {
@@ -24,16 +26,18 @@ class AuthWrapper extends StatelessWidget {
           }
           
           if (snapshot.hasData && snapshot.data == true) {
-            // Se o perfil existe, vai para o ecrã principal.
+            // Vai para a tela principal
             return const HomeScreen();
           } else {
-            // Se o perfil NÃO existe, é um novo utilizador. Vai para o ecrã de configuração.
+            // Vai para a tela de setup de perfil
             return const SetupProfileScreen();
           }
         },
       );
-    } else {
-      // Utilizador não está logado, vai para o ecrã de login.
+    } 
+    // Se não está logado...
+    else {
+      // ...mostra a tela de login diretamente, ocupando o espaço todo.
       return const LoginScreen();
     }
   }

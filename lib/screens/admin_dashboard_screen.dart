@@ -1,3 +1,5 @@
+// lib/screens/admin_dashboard_screen.dart
+
 import 'package:checklist/screens/admin_management_screen.dart';
 import 'package:checklist/screens/admin_reports_screen.dart';
 import 'package:checklist/screens/admin_user_management_screen.dart';
@@ -17,28 +19,35 @@ class AdminDashboardScreen extends StatelessWidget {
         'icon': Icons.checklist,
         'title': 'Realizar Checklist',
         'color': Colors.teal,
-        'onTap': () => Navigator.push(context, MaterialPageRoute(builder: (context) => const VehicleSelectionScreen())),
+        'onTap': () => Navigator.push(context,
+            MaterialPageRoute(builder: (context) => const VehicleSelectionScreen())),
       },
       {
         'icon': Icons.bar_chart,
         'title': 'Relatórios',
         'color': Colors.orange,
-        'onTap': () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminReportsScreen())),
+        'onTap': () => Navigator.push(context,
+            MaterialPageRoute(builder: (context) => const AdminReportsScreen())),
       },
       {
         'icon': Icons.manage_accounts,
         'title': 'Gerenciar Usuários',
         'color': Colors.blue,
-        'onTap': () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminUserManagementScreen())),
+        'onTap': () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => const AdminUserManagementScreen())),
       },
       {
         'icon': Icons.edit_document,
         'title': 'Editar Veículos e Itens',
         'color': Colors.purple,
-        'onTap': () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminManagementScreen())),
+        'onTap': () => Navigator.push(context,
+            MaterialPageRoute(builder: (context) => const AdminManagementScreen())),
       },
     ];
 
+    // --- LÓGICA DE LAYOUT RESPONSIVO ---
     final SliverGridDelegate gridDelegate = kIsWeb
         ? const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 350,
@@ -53,12 +62,11 @@ class AdminDashboardScreen extends StatelessWidget {
           );
 
     return Scaffold(
-      // --- CORREÇÃO PRINCIPAL AQUI ---
-      // Adicionamos o isAdmin: true para ativar o sino de notificação
-      appBar: const CustomAppBar(title: 'Painel do Administrador', isAdmin: true),
+      appBar:
+          const CustomAppBar(title: 'Painel do Administrador', isAdmin: true),
       body: GridView.builder(
         padding: const EdgeInsets.all(16.0),
-        gridDelegate: gridDelegate,
+        gridDelegate: gridDelegate, // <-- A MÁGICA ACONTECE AQUI
         itemCount: dashboardItems.length,
         itemBuilder: (context, index) {
           final item = dashboardItems[index];
