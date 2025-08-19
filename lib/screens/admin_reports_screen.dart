@@ -2,7 +2,7 @@
 
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:universal_html/html.dart' as html; // Usando o pacote universal
+import 'package:universal_html/html.dart' as html;
 
 import 'package:checklist/models/user_model.dart';
 import 'package:checklist/models/vehicle_model.dart';
@@ -216,17 +216,14 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
               try {
                 final pdfBytes = await _pdfExportService.createPdf(_submissions);
                 
-                // --- LÓGICA CORRIGIDA E FINAL ---
                 if (kIsWeb) {
-                  // Na web, criamos um link de download e clicamos nele.
                   final blob = html.Blob([pdfBytes], 'application/pdf');
                   final url = html.Url.createObjectUrlFromBlob(blob);
-                  final anchor = html.AnchorElement(href: url)
+                  html.AnchorElement(href: url)
                     ..setAttribute("download", 'RelatorioChecklist_${DateTime.now().millisecondsSinceEpoch}.pdf')
                     ..click();
                   html.Url.revokeObjectUrl(url);
                 } else {
-                  // Lógica original para Mobile/Desktop
                   final directory = await getDownloadsDirectory();
                   if (directory != null) {
                     final file = File('${directory.path}/RelatorioChecklist_${DateTime.now().millisecondsSinceEpoch}.pdf');
