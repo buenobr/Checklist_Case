@@ -1,3 +1,4 @@
+import 'package:checklist/screens/auth_wrapper.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,7 +7,8 @@ class AdminUserManagementScreen extends StatefulWidget {
   const AdminUserManagementScreen({super.key});
 
   @override
-  State<AdminUserManagementScreen> createState() => _AdminUserManagementScreenState();
+  State<AdminUserManagementScreen> createState() =>
+      _AdminUserManagementScreenState();
 }
 
 class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
@@ -37,12 +39,16 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     );
 
     if (confirm == true) {
-      await FirebaseFirestore.instance.collection('users').doc(uid).update({'role': newRole});
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .update({'role': newRole});
     }
   }
 
   Future<void> _editDisplayName(String uid, String currentDisplayName) async {
-    final TextEditingController nameController = TextEditingController(text: currentDisplayName);
+    final TextEditingController nameController =
+        TextEditingController(text: currentDisplayName);
     final newName = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -68,20 +74,40 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     );
 
     if (newName != null && newName.isNotEmpty) {
-      await FirebaseFirestore.instance.collection('users').doc(uid).update({'displayName': newName});
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .update({'displayName': newName});
     }
   }
 
   Future<void> _deleteUser(String uid) async {
     final bool? confirm = await _showConfirmationDialog(
       title: 'Excluir Usuário',
-      content: 'Atenção! Esta ação é irreversível e irá apagar o registo do usuário no Firestore. A conta na autenticação do Firebase precisará ser removida manualmente.',
+      content:
+          'Atenção! Esta ação é irreversível e irá apagar o registo do usuário no Firestore. A conta na autenticação do Firebase precisará ser removida manually.',
       confirmText: 'Excluir',
       isDestructive: true,
     );
     if (confirm == true) {
       await FirebaseFirestore.instance.collection('users').doc(uid).delete();
+      await FirebaseAuth.instance.signOut();
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const AuthWrapper()),
+        (route) => false,
+      );
     }
+  }
+
+  Future<void> _approveUser(String uid) async {
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .update({'status': 'approved'});
+  }
+
+  Future<void> _rejectUser(String uid) async {
+    await FirebaseFirestore.instance.collection('users').doc(uid).delete();
   }
 
   Future<bool?> _showConfirmationDialog({
@@ -104,7 +130,10 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(
               confirmText,
-              style: TextStyle(color: isDestructive ? Colors.red : Theme.of(context).primaryColor),
+              style: TextStyle(
+                  color: isDestructive
+                      ? Colors.red
+                      : Theme.of(context).primaryColor),
             ),
           ),
         ],
@@ -143,7 +172,8 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance.collection('users').snapshots(),
+              stream:
+                  FirebaseFirestore.instance.collection('users').snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -157,9 +187,12 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                 if (_searchQuery.isNotEmpty) {
                   users = users.where((doc) {
                     final data = doc.data() as Map<String, dynamic>;
-                    final email = (data['email'] ?? '').toString().toLowerCase();
-                    final displayName = (data['displayName'] ?? '').toString().toLowerCase();
-                    return email.contains(_searchQuery) || displayName.contains(_searchQuery);
+                    final email =
+                        (data['email'] ?? '').toString().toLowerCase();
+                    final displayName =
+                        (data['displayName'] ?? '').toString().toLowerCase();
+                    return email.contains(_searchQuery) ||
+                        displayName.contains(_searchQuery);
                   }).toList();
                 }
 
@@ -168,54 +201,87 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                   itemBuilder: (context, index) {
                     final userDoc = users[index];
                     final userData = userDoc.data() as Map<String, dynamic>;
-                    final String displayName = userData['displayName'] ?? 'Nome não disponível';
-                    final String email = userData['email'] ?? 'E-mail não encontrado';
+                    final String displayName =
+                        userData['displayName'] ?? 'Nome não disponível';
+                    final String email =
+                        userData['email'] ?? 'E-mail não encontrado';
                     final String role = userData['role'] ?? 'user';
                     final String uid = userDoc.id;
                     final String? photoURL = userData['photoURL'];
+                    final String status = userData['status'] ?? 'pending';
 
                     if (uid == FirebaseAuth.instance.currentUser?.uid) {
                       return const SizedBox.shrink();
                     }
 
                     return Card(
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      color: status == 'pending' ? Colors.orange.shade50 : null,
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 6),
                       child: ListTile(
                         leading: CircleAvatar(
-                          backgroundImage: photoURL != null ? NetworkImage(photoURL) : null,
-                          child: photoURL == null ? Text(displayName.isNotEmpty ? displayName.substring(0, 1).toUpperCase() : '?') : null,
+                          backgroundImage:
+                              photoURL != null ? NetworkImage(photoURL) : null,
+                          child: photoURL == null
+                              ? Text(displayName.isNotEmpty
+                                  ? displayName.substring(0, 1).toUpperCase()
+                                  : '?')
+                              : null,
                         ),
                         title: Text(displayName),
-                        subtitle: Text(email),
+                        subtitle: Text(status == 'pending'
+                            ? 'Pendente de Aprovação'
+                            : email),
                         trailing: PopupMenuButton<String>(
                           onSelected: (value) {
-                            if (value == 'edit_name') _editDisplayName(uid, displayName);
+                            if (value == 'approve') _approveUser(uid);
+                            if (value == 'reject_pending') _rejectUser(uid);
+                            if (value == 'edit_name') {
+                              _editDisplayName(uid, displayName);
+                            }
                             if (value == 'promote') _updateUserRole(uid, 'admin');
                             if (value == 'demote') _updateUserRole(uid, 'user');
                             if (value == 'delete') _deleteUser(uid);
                           },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem(
-                              value: 'edit_name',
-                              child: Text('Editar Apelido'),
-                            ),
-                            const PopupMenuDivider(),
-                            if (role == 'user')
-                              const PopupMenuItem(
-                                value: 'promote',
-                                child: Text('Promover a Admin'),
-                              ),
-                            if (role == 'admin')
-                              const PopupMenuItem(
-                                value: 'demote',
-                                child: Text('Rebaixar a Usuário'),
-                              ),
-                            const PopupMenuDivider(),
-                            const PopupMenuItem(
-                              value: 'delete',
-                              child: Text('Excluir', style: TextStyle(color: Colors.red)),
-                            ),
-                          ],
+                          itemBuilder: (context) {
+                            if (status == 'pending') {
+                              return [
+                                const PopupMenuItem(
+                                  value: 'approve',
+                                  child: Text('Aprovar Utilizador'),
+                                ),
+                                const PopupMenuItem(
+                                  value: 'reject_pending',
+                                  child: Text('Rejeitar',
+                                      style: TextStyle(color: Colors.red)),
+                                ),
+                              ];
+                            } else {
+                              return [
+                                const PopupMenuItem(
+                                  value: 'edit_name',
+                                  child: Text('Editar Apelido'),
+                                ),
+                                const PopupMenuDivider(),
+                                if (role == 'user')
+                                  const PopupMenuItem(
+                                    value: 'promote',
+                                    child: Text('Promover a Admin'),
+                                  ),
+                                if (role == 'admin')
+                                  const PopupMenuItem(
+                                    value: 'demote',
+                                    child: Text('Rebaixar a Usuário'),
+                                  ),
+                                const PopupMenuDivider(),
+                                const PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text('Excluir',
+                                      style: TextStyle(color: Colors.red)),
+                                ),
+                              ];
+                            }
+                          },
                         ),
                       ),
                     );

@@ -1,4 +1,3 @@
-import 'package:checklist/screens/home_screen.dart';
 import 'package:checklist/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
@@ -21,6 +20,12 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
     _nameController.text = _authService.getCurrentUser()?.displayName ?? '';
   }
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
     if (!mounted) return;
@@ -30,13 +35,6 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
       await _authService.finishUserProfile(
         displayName: _nameController.text.trim(),
       );
-
-      if (mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-          (route) => false,
-        );
-      }
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -45,12 +43,6 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
         );
       }
     }
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
   }
 
   @override

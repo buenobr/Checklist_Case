@@ -1,5 +1,6 @@
 import 'package:checklist/models/user_model.dart';
 import 'package:checklist/screens/admin_dashboard_screen.dart';
+import 'package:checklist/screens/pending_approval_screen.dart';
 import 'package:checklist/screens/user_dashboard_screen.dart';
 import 'package:checklist/services/auth_service.dart';
 import 'package:flutter/material.dart';
@@ -52,11 +53,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final user = snapshot.data!;
 
-        if (user.role == 'admin') {
-          return const AdminDashboardScreen();
-        } else {
-          return const UserDashboardScreen();
+        if (user.status == 'pending') {
+          return const PendingApprovalScreen();
         }
+
+        if (user.status == 'approved') {
+          if (user.role == 'admin') {
+            return const AdminDashboardScreen();
+          } else {
+            return const UserDashboardScreen();
+          }
+        }
+
+        return const PendingApprovalScreen();
       },
     );
   }

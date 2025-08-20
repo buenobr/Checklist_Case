@@ -1,7 +1,7 @@
 import 'package:checklist/screens/home_screen.dart';
 import 'package:checklist/screens/login_screen.dart';
 import 'package:checklist/screens/setup_profile_screen.dart';
-import 'package:checklist/services/auth_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,26 +12,32 @@ class AuthWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final firebaseUser = Provider.of<User?>(context);
-    final authService = Provider.of<AuthService>(context, listen: false);
 
-    if (firebaseUser != null) {
-      return FutureBuilder<bool>(
-        future: authService.doesUserExistInFirestore(),
+    if (firebaseUser == null) {
+      return const LoginScreen();
+    } else {
+      return StreamBuilder<DocumentSnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('users')
+            .doc(firebaseUser.uid)
+            .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const Scaffold(
+                body: Center(child: CircularProgressIndicator()));
           }
-          
-          if (snapshot.hasData && snapshot.data == true) {
+
+          if (snapshot.hasError) {
+            return Scaffold(body: Center(child: Text('Erro: ${snapshot.error}')));
+          }
+
+          if (snapshot.hasData && snapshot.data!.exists) {
             return const HomeScreen();
           } else {
             return const SetupProfileScreen();
           }
         },
       );
-    } 
-    else {
-      return const LoginScreen();
     }
   }
 }
