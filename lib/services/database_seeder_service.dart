@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 class DatabaseSeederService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Função principal que chama as outras
   Future<void> seedDatabase() async {
     debugPrint('Iniciando população do banco de dados...');
     await _seedChecklistItems();
@@ -12,11 +11,9 @@ class DatabaseSeederService {
     debugPrint('População do banco de dados concluída!');
   }
 
-  // Popula os itens do checklist
   Future<void> _seedChecklistItems() async {
     final CollectionReference itemsRef = _firestore.collection('checklistItems');
 
-    // VERIFICA se a coleção já tem dados para não duplicar
     final snapshot = await itemsRef.limit(1).get();
     if (snapshot.docs.isNotEmpty) {
       debugPrint('Coleção "checklistItems" já populada. Ignorando.');
@@ -68,11 +65,9 @@ class DatabaseSeederService {
     }
   }
 
-  // Popula os veículos iniciais
   Future<void> _seedVehicles() async {
     final CollectionReference vehiclesRef = _firestore.collection('vehicles');
 
-    // VERIFICA se a coleção já tem dados para não duplicar
     final snapshot = await vehiclesRef.limit(1).get();
     if (snapshot.docs.isNotEmpty) {
       debugPrint('Coleção "vehicles" já populada. Ignorando.');

@@ -22,27 +22,22 @@ dependencies:
   intl: ^0.19.0
   cupertino_icons: ^1.0.6
 
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
-  # --- 1. ADICIONE O PACOTE AQUI ---
   flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
   assets:
     - assets/google_logo.png
-    # Adicione a linha do seu novo ícone para garantir que ele seja incluído no app
     - assets/app_icon.png
 
-# --- 2. ADICIONE ESTE BLOCO NO FINAL DO ARQUIVO ---
-# Certifique-se de que ele está alinhado à esquerda, como o 'flutter:' acima.
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   web:
     generate: true
   image_path: "assets/app_icon.png"
-  min_sdk_android: 21 # Garante compatibilidade com versões mais antigas do Android
+  min_sdk_android: 21

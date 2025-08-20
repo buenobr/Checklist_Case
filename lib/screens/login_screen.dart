@@ -14,16 +14,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final AuthService _authService = AuthService();
 
   Future<void> _signInWithGoogle() async {
-    // --- DEBUG ---
-    print("[LoginScreen] Botão do Google pressionado. Iniciando processo...");
-
     setState(() => _isLoading = true);
     try {
       await _authService.signInWithGoogle();
-      // O AuthWrapper vai tratar da navegação se o login for bem-sucedido
     } catch (e) {
-      // --- DEBUG ---
-      print("[LoginScreen] Erro capturado na tela de login: ${e.toString()}");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Erro ao fazer login: ${e.toString()}')),
@@ -33,8 +27,6 @@ class _LoginScreenState extends State<LoginScreen> {
     if (mounted) {
       setState(() => _isLoading = false);
     }
-    // --- DEBUG ---
-    print("[LoginScreen] Processo de login finalizado na UI.");
   }
 
   @override

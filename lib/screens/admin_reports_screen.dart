@@ -1,6 +1,4 @@
-// lib/screens/admin_reports_screen.dart
-
-import 'dart:io'; // IMPORT CORRIGIDO
+import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:universal_html/html.dart' as html;
 
@@ -224,20 +222,17 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     ..click();
                   html.Url.revokeObjectUrl(url);
                 } else {
-                  // --- ALTERAÇÃO FINAL E CORRETA PARA ANDROID ---
                   final tempDir = await getTemporaryDirectory();
                   final file = await File('${tempDir.path}/RelatorioChecklist.pdf').create();
                   await file.writeAsBytes(pdfBytes);
                   
-                  // Usar o Share para dar a opção de salvar em Downloads
                   await Share.shareXFiles(
                     [XFile(file.path, mimeType: 'application/pdf')],
-                    // O texto aqui não é tão importante, mas ajuda o sistema a entender a intenção
                     text: 'Salvar Relatório em PDF' 
                   );
                 }
               } catch (e) {
-                 messenger.showSnackBar(
+                  messenger.showSnackBar(
                     SnackBar(content: Text('Erro ao salvar PDF: $e')),
                   );
               }

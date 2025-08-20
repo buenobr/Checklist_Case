@@ -1,5 +1,5 @@
 import 'dart:typed_data';
-import 'package:checklist/screens/admin_reports_screen.dart'; // Importa a classe Submission
+import 'package:checklist/screens/admin_reports_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -44,35 +44,30 @@ class PdfExportService {
         build: (pw.Context context) {
           return [
             pw.Table.fromTextArray(
-              // **CABEÇALHOS ALTERADOS AQUI**
               headers: ['Data', 'Veículo', 'Colaborador', 'Problemas Reportados'],
               cellStyle: pw.TextStyle(font: font, fontSize: 10),
               headerStyle: pw.TextStyle(font: boldFont, fontSize: 12, color: PdfColors.white),
               headerDecoration: const pw.BoxDecoration(color: PdfColors.blueGrey800),
-              // Ajusta a largura das colunas para dar mais espaço à última
               columnWidths: {
                 0: const pw.FlexColumnWidth(1.5),
                 1: const pw.FlexColumnWidth(2.5),
                 2: const pw.FlexColumnWidth(2),
-                3: const pw.FlexColumnWidth(4), // Coluna de problemas mais larga
+                3: const pw.FlexColumnWidth(4),
               },
               data: submissions.map((sub) {
-                // **LÓGICA MELHORADA AQUI**
-                // Filtra itens com problema e inclui as suas notas
                 final problemItemsText = sub.items.entries
                     .where((entry) => (entry.value as Map)['status'] == 'problema')
                     .map((entry) {
                       final itemName = entry.key;
                       final notes = (entry.value as Map)['notes'] ?? '';
-                      // Se houver uma nota, adiciona-a. Senão, mostra só o nome do item.
                       return notes.isNotEmpty ? '- $itemName: $notes' : '- $itemName';
                     })
-                    .join('\n'); // Junta cada problema numa nova linha
+                    .join('\n');
 
                 return [
                   DateFormat('dd/MM/yy HH:mm').format(sub.submissionDate),
                   '${sub.vehicleName}\n(${sub.vehicleLicensePlate})',
-                  sub.userDisplayName, // <-- Já está a usar o apelido (displayName)
+                  sub.userDisplayName,
                   problemItemsText.isEmpty ? 'Nenhum' : problemItemsText,
                 ];
               }).toList(),

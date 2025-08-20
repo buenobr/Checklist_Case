@@ -16,8 +16,6 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: const CustomAppBar(title: 'Meu Histórico'),
       body: StreamBuilder<QuerySnapshot>(
-        // A consulta busca na coleção 'checklistSubmissions'
-        // e filtra para mostrar apenas os checklists do utilizador atual.
         stream: FirebaseFirestore.instance
             .collection('checklistSubmissions')
             .where('userId', isEqualTo: currentUser?.uid)
@@ -55,7 +53,6 @@ class HistoryScreen extends StatelessWidget {
                   subtitle: Text(formatter.format(submissionDate)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
-                    // Navega para o ecrã de detalhes ao tocar
                     Navigator.push(
                       context,
                       MaterialPageRoute(

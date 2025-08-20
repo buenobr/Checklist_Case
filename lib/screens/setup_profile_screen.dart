@@ -18,7 +18,6 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // Preenche o campo com o nome do Google, se disponível
     _nameController.text = _authService.getCurrentUser()?.displayName ?? '';
   }
 
@@ -46,6 +45,12 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
         );
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
   }
 
   @override
@@ -80,9 +85,8 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
                     labelText: 'Apelido',
                     border: OutlineInputBorder(),
                   ),
-                  // --- MUDANÇAS AQUI ---
-                  textInputAction: TextInputAction.done, // 1. Muda o botão do teclado para "concluído"
-                  onFieldSubmitted: (_) => _saveProfile(), // 2. Ao submeter, chama a função para salvar
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _saveProfile(),
                   validator: (value) =>
                       value!.isEmpty ? 'Por favor, insere um apelido' : null,
                 ),

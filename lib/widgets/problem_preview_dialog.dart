@@ -13,7 +13,6 @@ class ProblemPreviewDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Filtra para pegar apenas os itens com status "problema"
     final problemItems = (submissionData['items'] as Map<String, dynamic>).entries.where((item) {
       final details = item.value as Map<String, dynamic>;
       return details['status'] == 'problema';
@@ -51,8 +50,8 @@ class ProblemPreviewDialog extends StatelessWidget {
         ElevatedButton(
           child: const Text('Ver Checklist Completo'),
           onPressed: () {
-            Navigator.of(context).pop(); // Fecha o diálogo
-            Navigator.push( // Abre a tela de detalhes
+            Navigator.of(context).pop();
+            Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => SubmissionDetailScreen(

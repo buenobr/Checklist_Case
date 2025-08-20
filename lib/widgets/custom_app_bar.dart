@@ -1,7 +1,7 @@
-import 'package:checklist/screens/admin_notifications_screen.dart'; // NOVO IMPORT
+import 'package:checklist/screens/admin_notifications_screen.dart';
 import 'package:checklist/screens/auth_wrapper.dart';
 import 'package:checklist/services/auth_service.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // NOVO IMPORT
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:checklist/screens/history_screen.dart';
@@ -10,13 +10,13 @@ import 'package:provider/provider.dart';
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final PreferredSizeWidget? bottom;
-  final bool isAdmin; // NOVO CAMPO: para saber se o usuário é admin
+  final bool isAdmin;
 
   const CustomAppBar({
     super.key,
     required this.title,
     this.bottom,
-    this.isAdmin = false, // Valor padrão é falso
+    this.isAdmin = false,
   });
 
   @override
@@ -28,7 +28,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Text(title),
       bottom: bottom,
       actions: [
-        // --- LÓGICA DO ÍCONE DE SINO AQUI ---
         if (isAdmin)
           StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance

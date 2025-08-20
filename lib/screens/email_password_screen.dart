@@ -14,14 +14,12 @@ class _EmailPasswordScreenState extends State<EmailPasswordScreen> {
   final _passwordController = TextEditingController();
   final AuthService _authService = AuthService();
 
-  // --- MUDANÇAS AQUI ---
-  final _passwordFocusNode = FocusNode(); // 1. Cria um nó de foco para a senha
+  final _passwordFocusNode = FocusNode();
 
   bool _isLoading = false;
   bool _isLogin = true;
   String? _errorMessage;
 
-  // 2. Lembra de limpar o FocusNode para evitar vazamento de memória
   @override
   void dispose() {
     _passwordFocusNode.dispose();
@@ -99,10 +97,8 @@ class _EmailPasswordScreenState extends State<EmailPasswordScreen> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(labelText: 'E-mail'),
-                  // --- MUDANÇAS AQUI ---
-                  textInputAction: TextInputAction.next, // 3. Define a ação do 'Enter' como "próximo"
+                  textInputAction: TextInputAction.next,
                   onFieldSubmitted: (_) {
-                    // 4. Ao submeter, foca no campo da senha
                     FocusScope.of(context).requestFocus(_passwordFocusNode);
                   },
                   validator: (value) =>
@@ -113,10 +109,9 @@ class _EmailPasswordScreenState extends State<EmailPasswordScreen> {
                   controller: _passwordController,
                   obscureText: true,
                   decoration: const InputDecoration(labelText: 'Senha'),
-                  // --- MUDANÇAS AQUI ---
-                  focusNode: _passwordFocusNode, // 5. Associa o nó de foco ao campo da senha
-                  textInputAction: TextInputAction.done, // 6. Define a ação do 'Enter' como "concluído"
-                  onFieldSubmitted: (_) => _submit(), // 7. Ao submeter, chama a função de login/cadastro
+                  focusNode: _passwordFocusNode,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
                   validator: (value) =>
                       (value == null || value.length < 6) ? 'A senha deve ter pelo menos 6 caracteres' : null,
                 ),

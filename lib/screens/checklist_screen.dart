@@ -16,7 +16,6 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   List<ChecklistItem> _items = [];
   bool _isLoading = true;
   int _currentItemIndex = 0;
-  // Mapa para guardar as respostas localmente
   final Map<String, Map<String, String>> _responses = {};
   final TextEditingController _notesController = TextEditingController();
 
@@ -127,7 +126,6 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     );
   }
 
-  // --- FUNÇÃO CORRIGIDA AQUI ---
   Future<void> _submitChecklist() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -142,15 +140,14 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       }
 
       if (_notesController.text.trim().isNotEmpty) {
-         _responses['Observações Finais'] = {
-           'status': 'info',
-           'notes': _notesController.text.trim(),
-         };
+           _responses['Observações Finais'] = {
+            'status': 'info',
+            'notes': _notesController.text.trim(),
+          };
       }
 
       bool hasProblems = _responses.values.any((response) => response['status'] == 'problema');
 
-      // Prepara os dados para o Firestore de forma organizada
       final Map<String, dynamic> submissionData = {
         'submissionDate': FieldValue.serverTimestamp(),
         'userId': user.uid,
@@ -162,7 +159,6 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
         'hasProblems': hasProblems,
       };
 
-      // Adiciona o campo 'isReviewed' apenas se houver problemas
       if (hasProblems) {
         submissionData['isReviewed'] = false;
       }
@@ -281,46 +277,46 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
           : _items.isEmpty
               ? const Center(child: Text('Nenhum item de checklist configurado.'))
               : Column(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
-                        child: isFinished
-                            ? _buildSummaryScreen()
-                            : _buildChecklistCard(_items[_currentItemIndex]),
-                      ),
-                    ),
-                    if (!isFinished)
-                      Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            ElevatedButton.icon(
-                              onPressed: () => _answerQuestion('problema'),
-                              icon: const Icon(Icons.close),
-                              label: const Text('Problema'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red.shade700,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                              ),
-                            ),
-                            ElevatedButton.icon(
-                              onPressed: () => _answerQuestion('ok'),
-                              icon: const Icon(Icons.check),
-                              label: const Text('OK'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green.shade700,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-                              ),
-                            ),
-                          ],
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
+                          child: isFinished
+                              ? _buildSummaryScreen()
+                              : _buildChecklistCard(_items[_currentItemIndex]),
                         ),
-                      )
-                  ],
-                ),
+                      ),
+                      if (!isFinished)
+                        Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              ElevatedButton.icon(
+                                onPressed: () => _answerQuestion('problema'),
+                                icon: const Icon(Icons.close),
+                                label: const Text('Problema'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red.shade700,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                ),
+                              ),
+                              ElevatedButton.icon(
+                                onPressed: () => _answerQuestion('ok'),
+                                icon: const Icon(Icons.check),
+                                label: const Text('OK'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green.shade700,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                    ],
+                  ),
     );
   }
 }

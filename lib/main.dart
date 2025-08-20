@@ -1,5 +1,3 @@
-// lib/main.dart
-
 import 'package:checklist/core/app_theme.dart';
 import 'package:checklist/screens/auth_wrapper.dart';
 import 'package:checklist/services/auth_service.dart';

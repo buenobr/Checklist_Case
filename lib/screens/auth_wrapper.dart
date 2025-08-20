@@ -1,5 +1,3 @@
-// lib/screens/auth_wrapper.dart
-
 import 'package:checklist/screens/home_screen.dart';
 import 'package:checklist/screens/login_screen.dart';
 import 'package:checklist/screens/setup_profile_screen.dart';
@@ -16,7 +14,6 @@ class AuthWrapper extends StatelessWidget {
     final firebaseUser = Provider.of<User?>(context);
     final authService = Provider.of<AuthService>(context, listen: false);
 
-    // Se o usuário está logado...
     if (firebaseUser != null) {
       return FutureBuilder<bool>(
         future: authService.doesUserExistInFirestore(),
@@ -26,18 +23,14 @@ class AuthWrapper extends StatelessWidget {
           }
           
           if (snapshot.hasData && snapshot.data == true) {
-            // Vai para a tela principal
             return const HomeScreen();
           } else {
-            // Vai para a tela de setup de perfil
             return const SetupProfileScreen();
           }
         },
       );
     } 
-    // Se não está logado...
     else {
-      // ...mostra a tela de login diretamente, ocupando o espaço todo.
       return const LoginScreen();
     }
   }

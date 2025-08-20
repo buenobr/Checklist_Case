@@ -79,7 +79,6 @@ class AdminChecklistItemsTab extends StatelessWidget {
             itemBuilder: (context, index) {
               final i = items[index];
               return Card(
-                // **MARGEM AJUSTADA AQUI**
                 margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -93,8 +92,7 @@ class AdminChecklistItemsTab extends StatelessWidget {
                       IconButton(
                         icon: const Icon(Icons.delete, color: Colors.red),
                         onPressed: () async {
-                           // Adicionar confirmação antes de apagar
-                          final confirm = await showDialog(
+                           final confirm = await showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
                               title: const Text('Confirmar Exclusão'),

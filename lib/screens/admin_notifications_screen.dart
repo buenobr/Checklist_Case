@@ -1,4 +1,4 @@
-import 'package:checklist/widgets/problem_preview_dialog.dart'; // NOVO IMPORT
+import 'package:checklist/widgets/problem_preview_dialog.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -54,7 +54,6 @@ class AdminNotificationsScreen extends StatelessWidget {
                   subtitle: Text(
                       'Por: ${data['userDisplayName'] ?? 'N/A'}\nEm: ${formatter.format(date)}'),
                   isThreeLine: true,
-                  // --- MUDANÇA AQUI: Agora chama o diálogo de pré-visualização ---
                   onTap: () {
                     showDialog(
                       context: context,

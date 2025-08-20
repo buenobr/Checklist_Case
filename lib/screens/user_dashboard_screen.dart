@@ -18,7 +18,6 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    // Inicia a busca pelos dados do utilizador assim que o ecrã é criado
     _userDataFuture = _authService.getUserData();
   }
 
@@ -29,19 +28,16 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
       body: FutureBuilder<UserModel?>(
         future: _userDataFuture,
         builder: (context, snapshot) {
-          // Enquanto está a carregar os dados, mostra um círculo de progresso
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // Se deu erro ou não encontrou os dados
           if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
             return const Center(
               child: Text('Não foi possível carregar os dados do utilizador.'),
             );
           }
 
-          // Se encontrou os dados, usa o apelido!
           final user = snapshot.data!;
 
           return Center(
@@ -53,8 +49,6 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                 children: [
                   const Icon(Icons.checklist_rtl, size: 100, color: Colors.blueAccent),
                   const SizedBox(height: 24),
-                  // **ALTERAÇÃO PRINCIPAL AQUI**
-                  // Agora usa o `user.displayName` que veio do Firestore
                   Text(
                     'Bem-vindo, ${user.displayName}!',
                     textAlign: TextAlign.center,

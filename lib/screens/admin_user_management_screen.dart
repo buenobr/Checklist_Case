@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // Import necessário para o UID do admin
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AdminUserManagementScreen extends StatefulWidget {
   const AdminUserManagementScreen({super.key});
@@ -41,7 +41,6 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     }
   }
 
-  // **NOVO MÉTODO PARA EDITAR O APELIDO**
   Future<void> _editDisplayName(String uid, String currentDisplayName) async {
     final TextEditingController nameController = TextEditingController(text: currentDisplayName);
     final newName = await showDialog<String>(
@@ -175,7 +174,6 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                     final String uid = userDoc.id;
                     final String? photoURL = userData['photoURL'];
 
-                    // Não mostrar o próprio admin na lista para evitar auto-exclusão acidental
                     if (uid == FirebaseAuth.instance.currentUser?.uid) {
                       return const SizedBox.shrink();
                     }
@@ -191,13 +189,12 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                         subtitle: Text(email),
                         trailing: PopupMenuButton<String>(
                           onSelected: (value) {
-                            if (value == 'edit_name') _editDisplayName(uid, displayName); // **NOVA AÇÃO**
+                            if (value == 'edit_name') _editDisplayName(uid, displayName);
                             if (value == 'promote') _updateUserRole(uid, 'admin');
                             if (value == 'demote') _updateUserRole(uid, 'user');
                             if (value == 'delete') _deleteUser(uid);
                           },
                           itemBuilder: (context) => [
-                            // **NOVO ITEM NO MENU**
                             const PopupMenuItem(
                               value: 'edit_name',
                               child: Text('Editar Apelido'),

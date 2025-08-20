@@ -60,7 +60,6 @@ class SubmissionDetailScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text('Data: ${formatter.format(submissionDate)}', style: const TextStyle(fontSize: 16)),
                   const SizedBox(height: 8),
-                  // --- LINHA ADICIONADA AQUI ---
                   Text('Realizado por: ${submissionData['userDisplayName'] ?? 'Desconhecido'}', style: const TextStyle(fontSize: 16)),
                 ],
               ),
