@@ -59,6 +59,7 @@ nbproject/
 # firebase_options.dart 
 firebase_options.dart 
 google-services.json
+firebase.json
 
 # Se você usar keystores para assinar o app, NUNCA os envie para o Git!
 *.jks
