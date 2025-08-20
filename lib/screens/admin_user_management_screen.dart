@@ -1,4 +1,3 @@
-import 'package:checklist/screens/auth_wrapper.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -35,7 +34,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     final String action = newRole == 'admin' ? 'promover' : 'rebaixar';
     final bool? confirm = await _showConfirmationDialog(
       title: 'Confirmar Ação',
-      content: 'Tem certeza que deseja $action este usuário?',
+      content: 'Tem a certeza de que deseja $action este utilizador?',
     );
 
     if (confirm == true) {
@@ -81,21 +80,19 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     }
   }
 
-  Future<void> _deleteUser(String uid) async {
+  Future<void> _rejectUserDialog(String uid) async {
     final bool? confirm = await _showConfirmationDialog(
-      title: 'Excluir Usuário',
+      title: 'Rejeitar Utilizador',
       content:
-          'Atenção! Esta ação é irreversível e irá apagar o registo do usuário no Firestore. A conta na autenticação do Firebase precisará ser removida manually.',
-      confirmText: 'Excluir',
+          'Tem a certeza de que deseja rejeitar este utilizador? O seu acesso será bloqueado e ele será movido para a lista de rejeitados.',
+      confirmText: 'Rejeitar',
       isDestructive: true,
     );
     if (confirm == true) {
-      await FirebaseFirestore.instance.collection('users').doc(uid).delete();
-      await FirebaseAuth.instance.signOut();
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => const AuthWrapper()),
-        (route) => false,
-      );
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .update({'status': 'rejected'});
     }
   }
 
@@ -104,10 +101,6 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
         .collection('users')
         .doc(uid)
         .update({'status': 'approved'});
-  }
-
-  Future<void> _rejectUser(String uid) async {
-    await FirebaseFirestore.instance.collection('users').doc(uid).delete();
   }
 
   Future<bool?> _showConfirmationDialog({
@@ -145,7 +138,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gerenciar Usuários'),
+        title: const Text('Gerir Utilizadores'),
       ),
       body: Column(
         children: [
@@ -172,14 +165,16 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream:
-                  FirebaseFirestore.instance.collection('users').snapshots(),
+              stream: FirebaseFirestore.instance
+                  .collection('users')
+                  .where('status', isNotEqualTo: 'rejected')
+                  .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return const Center(child: Text('Nenhum usuário encontrado.'));
+                  return const Center(child: Text('Nenhum utilizador encontrado.'));
                 }
 
                 var users = snapshot.data!.docs;
@@ -235,13 +230,12 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                         trailing: PopupMenuButton<String>(
                           onSelected: (value) {
                             if (value == 'approve') _approveUser(uid);
-                            if (value == 'reject_pending') _rejectUser(uid);
+                            if (value == 'reject') _rejectUserDialog(uid);
                             if (value == 'edit_name') {
                               _editDisplayName(uid, displayName);
                             }
                             if (value == 'promote') _updateUserRole(uid, 'admin');
                             if (value == 'demote') _updateUserRole(uid, 'user');
-                            if (value == 'delete') _deleteUser(uid);
                           },
                           itemBuilder: (context) {
                             if (status == 'pending') {
@@ -251,7 +245,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                                   child: Text('Aprovar Utilizador'),
                                 ),
                                 const PopupMenuItem(
-                                  value: 'reject_pending',
+                                  value: 'reject',
                                   child: Text('Rejeitar',
                                       style: TextStyle(color: Colors.red)),
                                 ),
@@ -271,12 +265,12 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                                 if (role == 'admin')
                                   const PopupMenuItem(
                                     value: 'demote',
-                                    child: Text('Rebaixar a Usuário'),
+                                    child: Text('Rebaixar a Utilizador'),
                                   ),
                                 const PopupMenuDivider(),
                                 const PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('Excluir',
+                                  value: 'reject',
+                                  child: Text('Rejeitar',
                                       style: TextStyle(color: Colors.red)),
                                 ),
                               ];
